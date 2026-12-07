@@ -59,6 +59,7 @@ public function updatePool(Request $request, $minerId)
     $miner->save();
     return back();
 }
+```
 
 **Issues:**
 
@@ -69,6 +70,7 @@ public function updatePool(Request $request, $minerId)
 - Return should contain valid messages / feedback.
 - Possible CSRF issue if @csrf is not used in the form.
 
+```
 public function updatePool(Request $request, $minerId)
 {
     $validated = $request->validate([
@@ -85,8 +87,11 @@ public function updatePool(Request $request, $minerId)
     return back()->with('success', 'Pool details updated successfully.');
 }
 
+```
+
 **Route should be protected with auth**
 
+```
 Route::middleware(['auth'])->group(function () {
     Route::put('updatePool', [MinerController::class, 'updatePool'])->name('miners.update_pool');
 });
@@ -101,7 +106,7 @@ public function avatar(Request $request)
     $file->move(public_path('uploads'), $file->getClientOriginalName());
     return back();
 }
-
+```
 **Issues:**
 
 - No file validation: The code accepts files without checking their type or size.
@@ -115,6 +120,7 @@ public function avatar(Request $request)
 - No success message: The user receives no confirmation.
 - No CSRF protection guarantee: The upload form should include @csrf.
 
+```
 public function avatar(Request $request)
 {
     $validated = $request->validate([
@@ -192,9 +198,9 @@ public function avatar(Request $request)
         'Avatar uploaded successfully.'
     );
 }
-
+```
 **Route should be protected with auth**
-
+```
 Route::middleware(['auth'])->group(function () {
     Route::put('avatar', [UserController::class, 'avatar'])->name('users.update_avatar');
 });
