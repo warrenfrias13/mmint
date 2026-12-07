@@ -94,3 +94,111 @@ Route::middleware(['auth'])->group(function () {
 ```
 
 
+```
+public function avatar(Request $request)
+{
+    $file = $request->file('avatar');
+    $file->move(public_path('uploads'), $file->getClientOriginalName());
+    return back();
+}
+
+**Issues:**
+
+- No file validation: The code accepts files without checking their type or size.
+- No file existence check: If the user doesn't upload an avatar, $file will be null, causing an error.
+- Original filename is unsafe: getClientOriginalName() uses a filename supplied by the client. This can lead to filename collisions and security issues.
+- No file type restriction: Users could upload executable or malicious files.
+- No file size restriction: Very large files could consume server storage.
+- Public directory security risk: Saving uploaded files directly into public/uploads can expose them publicly. If executable files are served or executed by the server, this can create security vulnerabilities.
+- No unique filename: Two users uploading files with the same name could overwrite each other's files.
+- No exception handling: File storage failures are not handled.
+- No success message: The user receives no confirmation.
+- No CSRF protection guarantee: The upload form should include @csrf.
+
+public function avatar(Request $request)
+{
+    $validated = $request->validate([
+        'avatar' => 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
+    ]);
+
+    $user = $request->user();
+
+    $oldAvatarPath = $user->profile_picture_path;
+
+    $file = $request->file('avatar');
+
+    $contents = file_get_contents($file->getRealPath());
+
+    $image = $contents === false
+        ? false
+        : @imagecreatefromstring($contents);
+
+    if ($image === false) {
+        throw ValidationException::withMessages([
+            'avatar' => __('The avatar must be a valid image.'),
+        ]);
+    }
+
+    try {
+        ob_start();
+
+        $encoded = imagepng($image);
+
+        $png = ob_get_clean();
+
+        if (! $encoded || ! is_string($png)) {
+            throw new RuntimeException(
+                'Failed to encode profile picture.'
+            );
+        }
+    } catch (\Throwable $e) {
+        if (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        throw $e;
+    } finally {
+        imagedestroy($image);
+    }
+
+    $avatarPath = "profile-pictures/{$user->id}/"
+        . Str::uuid() . '.png';
+
+    if (! Storage::disk('public')->put($avatarPath, $png)) {
+        throw new RuntimeException(
+            'Failed to store profile picture.'
+        );
+    }
+
+    try {
+        $user->profile_picture_path = $avatarPath;
+        $user->save();
+    } catch (\Throwable $e) {
+        Storage::disk('public')->delete($avatarPath);
+        throw $e;
+    }
+
+    // Delete old avatar only after successfully saving the new one.
+    if (
+        $oldAvatarPath &&
+        $oldAvatarPath !== $avatarPath &&
+        Storage::disk('public')->exists($oldAvatarPath)
+    ) {
+        Storage::disk('public')->delete($oldAvatarPath);
+    }
+
+    return back()->with(
+        'success',
+        'Avatar uploaded successfully.'
+    );
+}
+
+**Route should be protected with auth**
+
+Route::middleware(['auth'])->group(function () {
+    Route::put('avatar', [UserController::class, 'avatar'])->name('users.update_avatar');
+});
+
+```
+
+
