@@ -235,6 +235,14 @@ php artisan key:generate
 
 8) Run migrations if needed.
 
+9) Additional setup commands if needed will go in this file according to priority.
+
 
 
 ```
+
+
+**AI Workflow.**
+
+I used Github Copilot for AI assisted development
+
