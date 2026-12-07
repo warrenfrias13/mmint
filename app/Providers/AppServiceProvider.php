@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Miner;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +27,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Gate::define('create-miner', fn (?User $user): bool => $user?->exists ?? false);
+        $ownsMiner = fn (?User $user, Miner $miner): bool => $user !== null
+            && $user->exists
+            && $miner->exists
+            && (string) $miner->user_id === (string) $user->getKey();
+
+        Gate::define('update-miner-pool-url', $ownsMiner);
+        Gate::define('delete-miner', $ownsMiner);
     }
 
     /**

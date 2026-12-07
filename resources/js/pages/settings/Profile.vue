@@ -36,7 +36,7 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Profile"
-            description="Update your name and email address"
+            description="Update your name, email address, and profile picture"
         />
 
         <Form
@@ -71,6 +71,27 @@ const user = computed(() => page.props.auth.user);
                     placeholder="Email address"
                 />
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="avatar">Profile picture</Label>
+                <img
+                    v-if="user.avatar"
+                    :src="user.avatar"
+                    :alt="`${user.name}'s profile picture`"
+                    class="h-20 w-20 rounded-full object-cover"
+                />
+                <input
+                    id="avatar"
+                    type="file"
+                    name="avatar"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium md:text-sm"
+                />
+                <p class="text-sm text-muted-foreground">
+                    JPG, PNG, or WebP; maximum size 2 MB.
+                </p>
+                <InputError class="mt-2" :message="errors.avatar" />
             </div>
 
             <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">
