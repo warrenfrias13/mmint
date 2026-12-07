@@ -241,14 +241,36 @@ php artisan key:generate
 
 8) Run migrations if needed.
 
-9) Additional setup commands if needed will go in this file according to priority.
+9) Install LetsEncrypt. Run certbot
 
+10) Setting up firewall.
+ufw default deny incoming
+ufw default allow outgoing
 
+ufw allow OpenSSH
+ufw allow 80/tcp
+ufw allow 443/tcp
+
+ufw enable
+ufw status verbose
+
+11) Best to put the database on a different server or use a service like Google Cloud SQL or Amazon RDS
+
+12) The web server must not have the credentials or permissions needed to read, modify, or delete existing backups
+This can be achieved by creating a non-root user for deployment.
 
 ```
 
+**How would you set up backups that someone with access to the web server cannot read or delete**
+
+1) separate backup VPS / Compute Engine Instance / EC2 Instance
+2) S3-compatible object storage with Object Lock in Compliance mode.
+3) A separate cloud account for backup storage.
+4) Encryption keys and cloud credentials held only by the backup infrastructure.
+5) Monitor disk space, CPU, RAM, database health every 30 mins / hourly and SSL expiry.
 
 **AI Workflow.**
 
-I used Github Copilot for AI assisted development
+I used Github Copilot for AI assisted development.
+It was noticed that Copilot made errors with the AuditLog, front end vue templates for Miners Dashboard after adding new Miner which were corrected with prompts.
 
