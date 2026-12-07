@@ -201,4 +201,40 @@ Route::middleware(['auth'])->group(function () {
 
 ```
 
+**Deploy to Fresh Ubuntu Server**
 
+Automating of installation on a new Uubntu server can be done using a shell script.
+
+```
+curl -fsSL https://mminternational.com/setup.sh | sh
+```
+
+
+```
+#!/usr/bin/env bash
+
+1) update && upgrade ubuntu
+
+2) install nginx
+
+3) install php, php-fpm
+
+4) install php extensions for laravel
+   apt install -y php8.5-{bcmath,bz2,intl,gd,mbstring,mysql,zip,soap,imagick,curl,json,xml}
+
+5) clone the repo (Use PAT with Content Read Only permissions)
+git clone https://pa-token@github.com/warrenfrias13/mmint.git staging
+
+6) Run the laravel related commands
+composer install, npm install, npm run prod,
+create the .env
+update storage folder permissions (775 or 664)
+php artisan key:generate
+
+7) Create config file in sites-available and symbolic link to sites-enabled. 
+
+8) Run migrations if needed.
+
+
+
+```
