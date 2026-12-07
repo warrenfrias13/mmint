@@ -274,3 +274,17 @@ This can be achieved by creating a non-root user for deployment.
 I used Github Copilot for AI assisted development.
 It was noticed that Copilot made errors with the AuditLog, front end vue templates for Miners Dashboard after adding new Miner which were corrected with prompts.
 
+
+
+
+<img width="1913" height="895" alt="Miners" src="https://github.com/user-attachments/assets/7cf5bfe2-c51d-4204-a423-ebd6c7fb4595" />
+
+<img width="1911" height="912" alt="Add Miner" src="https://github.com/user-attachments/assets/39a69fb5-aa75-4672-8d44-da78963fe4bd" />
+
+<img width="1730" height="903" alt="Edit Miner with Audit Log" src="https://github.com/user-attachments/assets/54cee2c2-e672-4e41-b967-0a6450afbf62" />
+
+<img width="1917" height="289" alt="Audit Logs" src="https://github.com/user-attachments/assets/3293b3c1-0c58-4ef6-bd1b-2525ea7c93cd" />
+
+<img width="1889" height="888" alt="Profile Picture" src="https://github.com/user-attachments/assets/19307234-3919-44e2-8341-68771fd69ae5" />
+
+<img width="1518" height="878" alt="Two Factor Authentication" src="https://github.com/user-attachments/assets/b7a3d165-fcc7-414c-9f88-b7afe746ac07" />
